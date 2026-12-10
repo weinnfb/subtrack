@@ -1,5 +1,6 @@
 import flatpickr from 'flatpickr';
 import { createSubscriptionForm } from './subscriptionForm.js';
+import { mockSubscriptions } from '../mocks/subscriptions.js';
 
 export function createSubscriptionModal() {
     return `
@@ -40,7 +41,7 @@ export function createSubscriptionModal() {
 
 export function initializeSubscriptionModal() {
     const modalOverlay = document.getElementById('subscription-modal-overlay');
-    flatpickr('#next-payment-date', {
+    const datePicker = flatpickr('#next-payment-date', {
         dateFormat: 'Y-m-d',
         altInput: true,
         altFormat: 'M j, Y',
@@ -48,6 +49,7 @@ export function initializeSubscriptionModal() {
         allowInput: false,
         position: 'auto'
     });
+    datePicker.altInput.id = 'next-payment-date-display';
     const closeButton = document.getElementById('close-subscription-modal');
     const subscriptionForm = document.getElementById('subscription-form');
     const cancelButton = modalOverlay.querySelector(
@@ -92,17 +94,35 @@ export function initializeSubscriptionModal() {
 
     subscriptionForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        const formData  = new FormData(subscriptionForm);
+        const formData = new FormData(subscriptionForm);
         const newSubscription = {
-            name: formData.get('serviceName'),
-            plan: formData.get('planName'),
+            id: crypto.randomUUID(),
+            name: formData.get('serviceName').trim(),
+            plan: formData.get('planName').trim(),
             price: Number(formData.get('price')),
             currency: formData.get('currency'),
+            status: 'active',
             category: formData.get('category'),
             billingCycle: formData.get('billingCycle'),
             nextPaymentDate: formData.get('nextPaymentDate'),
-            notes: formData.get('notes')
+            notes: formData.get('notes').trim()
         };
-        console.log(newSubscription);
+        if (
+            !newSubscription.name ||
+            !newSubscription.plan ||
+            !Number.isFinite(newSubscription.price) ||
+            newSubscription.price < 0 ||
+            !newSubscription.nextPaymentDate
+        ) {
+            alert('Please enter valid subscription details.');
+            return;
+        }
+        mockSubscriptions.push(newSubscription);
+        document.dispatchEvent(new CustomEvent('subscription-added'))
+        console.log(mockSubscriptions);
+
+        subscriptionForm.reset();
+        datePicker.clear();
+        closeModal();
     });
 }

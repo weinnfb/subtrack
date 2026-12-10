@@ -1,4 +1,5 @@
 import { getNextRenewalDate } from './upcomingRenewals.js';
+import { escapeHTML } from '../utils/escapeHTML.js';
 
 export function createSubscriptionRow(subscription) {
     const formattedDate = new Intl.DateTimeFormat('en-US', {
@@ -21,23 +22,23 @@ export function createSubscriptionRow(subscription) {
 
             <div class="flex items-center gap-3 min-w-0">
                 <div class="flex items-center justify-center h-12 w-12 shrink-0 rounded-xl bg-[var(--color-brand)] text-white font-bold text-lg">
-                    ${subscription.name[0]}
+                ${escapeHTML(subscription.name[0])}
                 </div>
 
                 <div class="flex flex-col gap-1 min-w-0">
                     <p class="text-base font-semibold text-[var(--color-text)] truncate">
-                        ${subscription.name}
+                        ${escapeHTML(subscription.name)}
                     </p>
 
                     <p class="text-sm text-[var(--color-text-muted)]">
-                        ${formattedCategory} · Renews on ${formattedDate}
+                        ${escapeHTML(formattedCategory)} · Renews on ${formattedDate}
                     </p>
                 </div>
             </div>
 
             <div class="grid grid-cols-[110px_90px_40px_40px_40px] items-center gap-3 shrink-0">
                 <span class="text-sm text-[var(--color-brand)] inline-flex items-center justify-center justify-self-center rounded-full px-3 py-1 bg-[var(--color-surface-hover)]">
-                    ${subscription.plan}
+                ${escapeHTML(subscription.plan)}
                 </span>
 
                 <p class="text-base font-semibold text-[var(--color-text)] text-right">
@@ -46,7 +47,7 @@ export function createSubscriptionRow(subscription) {
 
                 <button
                     type="button"
-                    aria-label="Pause ${subscription.name}"
+                    aria-label="Pause ${escapeHTML(subscription.name)}"
                     title="Pause"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"
@@ -56,7 +57,7 @@ export function createSubscriptionRow(subscription) {
 
                 <button
                     type="button"
-                    aria-label="Change plan for ${subscription.name}"
+                    aria-label="Change plan for ${escapeHTML(subscription.name)}"
                     title="Change plan"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"
@@ -66,7 +67,7 @@ export function createSubscriptionRow(subscription) {
 
                 <button
                     type="button"
-                    aria-label="Delete ${subscription.name}"
+                    aria-label="Delete ${escapeHTML(subscription.name)}"
                     title="Delete"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"

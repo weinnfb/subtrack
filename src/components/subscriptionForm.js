@@ -1,5 +1,6 @@
-
 import { createButton } from './button.js';
+import { categories } from '../store/categoriesStore.js';
+import { escapeHTML } from '../utils/escapeHTML.js';
 
 export function createSubscriptionForm() {
     const inputClasses = `
@@ -26,7 +27,9 @@ export function createSubscriptionForm() {
     `;
 
     return `
-        <form id="subscription-form" class="space-y-5">
+        <form id="subscription-form"
+        autocomplete="off"
+        class="space-y-5">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
@@ -133,12 +136,15 @@ export function createSubscriptionForm() {
                             class="${inputClasses} appearance-none pr-10 cursor-pointer"
                         >
                             <option value="" disabled selected>
-                                Choose category
+                                ${categories.length === 0
+                                    ? 'Categories unavailable'
+                                    : 'Choose category'}
                             </option>
-                            <option value="streaming">Streaming</option>
-                            <option value="productivity">Productivity</option>
-                            <option value="finance">Finance</option>
-                            <option value="other">Other</option>
+                                ${categories.map(category => `
+                                    <option value="${escapeHTML(category.name.toLowerCase())}">
+                                        ${escapeHTML(category.name)}
+                                    </option>
+                                `).join('')}
                         </select>
 
                         <i
@@ -181,7 +187,7 @@ export function createSubscriptionForm() {
                 </div>
 
                 <div class="min-w-0">
-                    <label for="next-payment-date" class="${labelClasses}">
+                    <label for="next-payment-date-display" class="${labelClasses}">
                         Next payment date <span class="text-red-400">*</span>
                     </label>
 

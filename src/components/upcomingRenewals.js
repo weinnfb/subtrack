@@ -1,5 +1,6 @@
 
 import { mockSubscriptions } from '../mocks/subscriptions.js';
+import { escapeHTML } from '../utils/escapeHTML.js';
 
 export function getNextRenewalDate(subscription) {
   const paymentDate = new Date(`${subscription.nextPaymentDate}T12:00:00`);
@@ -94,12 +95,12 @@ export function createUpcomingRenewals() {
               <div class="flex items-center justify-between gap-4 py-4">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="flex items-center justify-center h-12 w-12 shrink-0 rounded-xl bg-[var(--color-brand)] text-white font-bold text-lg">
-                    ${subscription.name[0]}
+                    ${escapeHTML(subscription.name[0])}
                   </div>
 
                   <div class="flex flex-col gap-1 min-w-0">
                     <p class="text-sm font-semibold text-[var(--color-text)] truncate">
-                      ${subscription.name}
+                      ${escapeHTML(subscription.name)}
                     </p>
                     <p class="text-xs text-[var(--color-text-muted)]">
                       Renews on ${formattedDate}
@@ -114,13 +115,13 @@ export function createUpcomingRenewals() {
                       ${formattedPrice}
                     </p>
                     <p class="text-xs text-[var(--color-text-muted)]">
-                      ${subscription.plan}
+                      ${escapeHTML(subscription.plan)}
                     </p>
                   </div>
 
                   <button
                     type="button"
-                    aria-label="Cancel ${subscription.name}"
+                    aria-label="Cancel ${escapeHTML(subscription.name)}"
                     title="Cancel"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"
@@ -130,7 +131,7 @@ export function createUpcomingRenewals() {
 
                   <button
                     type="button"
-                    aria-label="Change plan for ${subscription.name}"
+                    aria-label="Change plan for ${escapeHTML(subscription.name)}"
                     title="Change plan"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"
@@ -140,7 +141,7 @@ export function createUpcomingRenewals() {
 
                   <button
                     type="button"
-                    aria-label="Pay now for ${subscription.name}"
+                    aria-label="Pay now for ${escapeHTML(subscription.name)}"
                     title="Pay now"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"

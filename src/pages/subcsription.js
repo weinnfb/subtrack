@@ -12,16 +12,22 @@ import {
     calculateTotalMonthlyCost
 } from '../utils/subscriptionCalculations.js';
 import { mockSubscriptions } from '../mocks/subscriptions.js';
+import { categories } from '../store/categoriesStore.js';
+import { escapeHTML } from '../utils/escapeHTML.js';
 
-const categories = ['all', 'streaming', 'productivity', 'finance', 'other'];
 
 export function createSubscriptionPage() {
     const activeCount = calculateActiveSubscriptions(mockSubscriptions);
     const monthlyCost = calculateTotalMonthlyCost(mockSubscriptions);
+    const filterCategories = [
+        'all',
+        ...categories.map(category => category.name.toLowerCase())
+    ];
 
     return `
         ${createPageHeader({
             title: 'Subscriptions',
+            descriptionId: 'subscriptions-description',
             description: `${activeCount} active subscriptions · $${monthlyCost.toFixed(2)} per month`,
             actions: createButton({
                 label: 'New Subscription',
@@ -33,14 +39,14 @@ export function createSubscriptionPage() {
 
         <div class="flex flex-wrap items-center justify-between gap-4 mt-6 mb-4">
             <div class="flex flex-wrap gap-2">
-                ${categories
+                ${filterCategories
                     .map(category => `
                         <button
                             type="button"
-                            data-category="${category}"
+                            data-category="${escapeHTML(category)}"
                             class="category-filter rounded-full px-4 py-2 ${category === 'all' ? 'category-active' : ''}"
                         >
-                            ${category.charAt(0).toUpperCase() + category.slice(1)}
+                            ${escapeHTML(category.charAt(0).toUpperCase() + category.slice(1))}
                         </button>
                     `)
                     .join('')}
@@ -73,6 +79,18 @@ export function createSubscriptionPage() {
                 .join('')}
         </div>
     `;
+}
+
+function updateSubscriptionSummary() {
+    const subscriptionDesc = document.getElementById('subscriptions-description');
+
+    if (!subscriptionDesc) return;
+
+    const activeCount = calculateActiveSubscriptions(mockSubscriptions);
+    const monthlyCost = calculateTotalMonthlyCost(mockSubscriptions);
+
+    subscriptionDesc.textContent =
+        `${activeCount} active subscriptions · $${monthlyCost.toFixed(2)} per month`;
 }
 
 let previousSearchHandler = null;
@@ -128,6 +146,7 @@ export function initializeSubscriptionFilters() {
                 .join('');
         }
 
+        updateSubscriptionSummary()
         initializeIcons();
     }
 
@@ -138,9 +157,15 @@ export function initializeSubscriptionFilters() {
             'subscription-search',
             previousSearchHandler
         );
+    
+        document.removeEventListener(
+            'subscription-added',
+            previousSearchHandler
+        );
     }
 
     document.addEventListener('subscription-search', renderSubscriptions);
+    document.addEventListener('subscription-added', renderSubscriptions);
     previousSearchHandler = renderSubscriptions;
 
     buttons.forEach(button => {
