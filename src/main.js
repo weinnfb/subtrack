@@ -6,25 +6,34 @@ import { updateActiveLink } from './navigations/activeLinks';
 import { renderPage, getCurrentPage } from './navigations/router';
 import { initializeIcons } from './utils/icons.js';
 import {
-    createSubscriptionModal,
-    initializeSubscriptionModal
+  createSubscriptionModal,
+  initializeSubscriptionModal
 } from './components/subscriptionModal.js';
 
 import { getCategories } from './api/categories.js';
 import { setCategories } from './store/categoriesStore.js';
+import { getServices } from './api/services.js';
+import { setServices } from './store/servicesStore.js';
 
 
 async function initializeApp() {
-    try {
-        const data = await getCategories();
-        setCategories(data);
-    } catch (error) {
-        console.error('Failed to load categories:', error);
-    }
+  try {
+    const data = await getCategories();
+    setCategories(data);
+  } catch (error) {
+    console.error('Failed to load categories:', error);
+  }
 
-    document.documentElement.dataset.theme = 'dark';
+  try {
+    const data = await getServices();
+    setServices(data);
+  } catch (error) {
+    console.error('Failed to load services:', error);
+  }
 
-    document.querySelector('#app').innerHTML = `
+  document.documentElement.dataset.theme = 'dark';
+
+  document.querySelector('#app').innerHTML = `
         <div class="flex h-screen overflow-hidden bg-[var(--color-background)] p-4 gap-4">
 
             ${createSidebar()}
@@ -39,20 +48,20 @@ async function initializeApp() {
         </div>
     `;
 
-    updateActiveLink();
-    renderPage();
-    initializeIcons();
-    initializeSidebarSearch();
-    initializeSubscriptionModal();
+  updateActiveLink();
+  renderPage();
+  initializeIcons();
+  initializeSidebarSearch();
+  initializeSubscriptionModal();
 
-    window.addEventListener('hashchange', updateActiveLink);
-    window.addEventListener('hashchange', renderPage);
+  window.addEventListener('hashchange', updateActiveLink);
+  window.addEventListener('hashchange', renderPage);
 
-    document.addEventListener('subscription-added', () => {
-        if (getCurrentPage() === '#dashboard') {
-            renderPage();
-        }
-    });
+  document.addEventListener('subscription-added', () => {
+    if (getCurrentPage() === '#dashboard') {
+      renderPage();
+    }
+  });
 }
 
 initializeApp();

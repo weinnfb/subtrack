@@ -50,6 +50,13 @@ export function createSubscriptionForm() {
                             required
                             class="${inputClasses} pl-11"
                         />
+
+                        <div
+                            id="service-suggestions"
+                            class="absolute top-full left-0 right-0 mt-2 z-20
+                                hidden rounded-xl border border-[var(--color-border)]
+                                bg-[var(--color-surface)] shadow-lg overflow-hidden"
+                        ></div>
                     </div>
                 </div>
 
