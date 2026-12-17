@@ -1,5 +1,5 @@
 import Chart from 'chart.js/auto';
-import { mockSubscriptions } from '../mocks/subscriptions.js';
+import { subscriptions } from '../store/subscriptionsStore.js';
 import { calculateSpendingByCategory } from './subscriptionCalculations.js';
 import { spendingHistory } from '../mocks/spendingHistory.js';
 
@@ -32,7 +32,7 @@ export function initializeSpendingChart() {
     const chartContainer = document.getElementById('spending-chart-container');
     const emptyElement = document.getElementById('spending-chart-empty');
 
-    const spending = calculateSpendingByCategory(mockSubscriptions);
+    const spending = calculateSpendingByCategory(subscriptions);
 
     const entries = Object.entries(spending)
         .filter(([, amount]) => amount > 0);

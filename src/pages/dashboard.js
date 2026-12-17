@@ -4,7 +4,7 @@ import { createStatCard } from '../components/statCard.js';
 import { createRecommendationCard } from '../components/statRecommendation.js';
 import { createUpcomingRenewals } from '../components/upcomingRenewals.js';
 import { createSpendingByCategory } from '../components/spendingByCategory.js';
-import { mockSubscriptions } from '../mocks/subscriptions.js';
+import { subscriptions } from '../store/subscriptionsStore.js';
 import { calculateActiveSubscriptions, calculateTotalMonthlyCost, calculateBudgetUsage, getSpendingChange } from '../utils/subscriptionCalculations.js';
 import { spendingHistory } from '../mocks/spendingHistory.js';
 import { createMonthlySpendingChart } from '../components/monthlySpendingChart.js';
@@ -17,7 +17,7 @@ import { createSubscriptionGrowth } from '../components/subscriptionGrowth.js';
 
 export function createDashboardPage() {
     const spendingChange = getSpendingChange(spendingHistory);
-    const monthlySpending = calculateTotalMonthlyCost(mockSubscriptions);
+    const monthlySpending = calculateTotalMonthlyCost(subscriptions);
     const monthlyBudget = mockUserSettings.monthlyBudget;
     const budgetUsage = calculateBudgetUsage(monthlySpending, monthlyBudget);
 
@@ -44,7 +44,7 @@ export function createDashboardPage() {
         ${createStatCard({
         title: 'Monthly Spending',
         icon: 'circle-dollar-sign',
-        value: `$${calculateTotalMonthlyCost(mockSubscriptions).toFixed(2)}`,
+        value: `$${calculateTotalMonthlyCost(subscriptions).toFixed(2)}`,
         trend: spendingChange,
         description: spendingChange === null
             ? 'No previous month to compare'
@@ -54,7 +54,7 @@ export function createDashboardPage() {
     ${createStatCard({
         title: 'Active Subscriptions',
         icon: 'credit-card',
-        value: calculateActiveSubscriptions(mockSubscriptions),
+        value: calculateActiveSubscriptions(subscriptions),
         description: '2 renewals coming up',
         footer: createBudgetProgress({
             monthlySpending,

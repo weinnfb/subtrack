@@ -1,13 +1,14 @@
 import { getNextRenewalDate } from '../components/upcomingRenewals.js';
+import { getServiceName, getServiceCategoryId } from './serviceHelpers.js';
 
 export function filterSubscriptions(subscriptions, category) {
     if (category === 'all') {
         return subscriptions;
     }
 
-    return subscriptions.filter(
-        subscription => subscription.category === category
-    );
+    return subscriptions.filter(subscription => {
+        return getServiceCategoryId(subscription.service_id) === category;
+    });
 };
 
 export function sortSubscriptions(subscriptions, sortBy) {
@@ -15,7 +16,10 @@ export function sortSubscriptions(subscriptions, sortBy) {
 
     if (sortBy === 'name') {
         sortedSubscriptions.sort((a, b) => {
-            return a.name.localeCompare(b.name);
+            const nameA = getServiceName(a.service_id);
+            const nameB = getServiceName(b.service_id);
+    
+            return nameA.localeCompare(nameB);
         });
     } else if (sortBy === 'low-to-high-price') {
         sortedSubscriptions.sort((a, b) => {
@@ -41,7 +45,7 @@ export function searchSubscriptions(subscriptions, searchQuery) {
     }
 
     return subscriptions.filter(subscription =>
-        subscription.name
+        getServiceName(subscription.service_id)
             .toLowerCase()
             .includes(searchQuery.toLowerCase())
     );

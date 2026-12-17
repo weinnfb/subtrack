@@ -1,14 +1,26 @@
+import { categories } from '../store/categoriesStore.js';
+import { getServiceCategoryId } from './serviceHelpers.js';
+
 export function calculateMonthlyCost(subscription) {
-    return subscription.billingCycle === 'monthly'
-        ? subscription.price
-        : subscription.price / 12;
+    const price = Number(subscription.price);
+
+    return subscription.billing_cycle === 'monthly'
+        ? price
+        : price / 12;
 }
 
 export function calculateSpendingByCategory(subscriptions) {
     return subscriptions
         .filter(subscription => subscription.status === 'active')
         .reduce((acc, subscription) => {
-            const category = subscription.category;
+            const categoryId = getServiceCategoryId(subscription.service_id);
+
+            const selectedCategory = categories.find(category => {
+                return category.id === categoryId;
+            });
+
+            const category = (selectedCategory?.name ?? 'Unknown category').toLowerCase();
+
             const monthlyCost = calculateMonthlyCost(subscription);
 
             acc[category] = (acc[category] || 0) + monthlyCost;

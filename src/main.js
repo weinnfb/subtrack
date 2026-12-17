@@ -14,6 +14,8 @@ import { getCategories } from './api/categories.js';
 import { setCategories } from './store/categoriesStore.js';
 import { getServices } from './api/services.js';
 import { setServices } from './store/servicesStore.js';
+import { getSubscriptions } from './api/subscriptions.js';
+import { setSubscriptions } from './store/subscriptionsStore.js';
 
 
 async function initializeApp() {
@@ -29,6 +31,13 @@ async function initializeApp() {
     setServices(data);
   } catch (error) {
     console.error('Failed to load services:', error);
+  }
+
+  try {
+    const data = await getSubscriptions()
+    setSubscriptions(data);
+  } catch (error) {
+    console.error('Failed to load subscriptions:', error);
   }
 
   document.documentElement.dataset.theme = 'dark';

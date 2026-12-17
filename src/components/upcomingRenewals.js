@@ -1,9 +1,10 @@
 
-import { mockSubscriptions } from '../mocks/subscriptions.js';
+import { subscriptions } from '../store/subscriptionsStore.js';
 import { escapeHTML } from '../utils/escapeHTML.js';
+import { getServiceName } from '../utils/serviceHelpers.js';
 
 export function getNextRenewalDate(subscription) {
-  const paymentDate = new Date(`${subscription.nextPaymentDate}T12:00:00`);
+  const paymentDate = new Date(`${subscription.next_payment_date}T12:00:00`);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -11,7 +12,7 @@ export function getNextRenewalDate(subscription) {
   const paymentDay = paymentDate.getDate();
 
   while (paymentDate < today) {
-    if (subscription.billingCycle === 'monthly') {
+    if (subscription.billing_cycle === 'monthly') {
       const year = paymentDate.getFullYear();
       const nextMonth = paymentDate.getMonth() + 1;
 
@@ -27,7 +28,7 @@ export function getNextRenewalDate(subscription) {
         paymentDate.setFullYear(year, nextMonth, paymentDay);
       }
 
-    } else if (subscription.billingCycle === 'annual') {
+    } else if (subscription.billing_cycle === 'annual') {
       const year = paymentDate.getFullYear() + 1;
       const month = paymentDate.getMonth();
 
@@ -52,14 +53,7 @@ export function getNextRenewalDate(subscription) {
 }
 
 export function createUpcomingRenewals() {
-  const today = new Date();
-
-  const todayString = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, '0'),
-    String(today.getDate()).padStart(2, '0')
-  ].join('-');
-
+  
   return `
     <div class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 flex flex-col gap-6 h-full">
 
@@ -73,7 +67,7 @@ export function createUpcomingRenewals() {
       </div>
 
       <div class="flex flex-col divide-y divide-[var(--color-border)]">
-        ${mockSubscriptions
+        ${subscriptions
       .filter(subscription => subscription.status === 'active')
       .sort((a, b) =>
         getNextRenewalDate(a) - getNextRenewalDate(b)
@@ -91,16 +85,18 @@ export function createUpcomingRenewals() {
           currency: subscription.currency
         }).format(subscription.price);
 
+        const serviceName = getServiceName(subscription.service_id);
+
         return `
               <div class="flex items-center justify-between gap-4 py-4">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="flex items-center justify-center h-12 w-12 shrink-0 rounded-xl bg-[var(--color-brand)] text-white font-bold text-lg">
-                    ${escapeHTML(subscription.name[0])}
+                    ${escapeHTML(serviceName[0])}
                   </div>
 
                   <div class="flex flex-col gap-1 min-w-0">
                     <p class="text-sm font-semibold text-[var(--color-text)] truncate">
-                      ${escapeHTML(subscription.name)}
+                      ${escapeHTML(serviceName)}
                     </p>
                     <p class="text-xs text-[var(--color-text-muted)]">
                       Renews on ${formattedDate}
@@ -115,13 +111,13 @@ export function createUpcomingRenewals() {
                       ${formattedPrice}
                     </p>
                     <p class="text-xs text-[var(--color-text-muted)]">
-                      ${escapeHTML(subscription.plan)}
+                      ${escapeHTML(subscription.plan_name)}
                     </p>
                   </div>
 
                   <button
                     type="button"
-                    aria-label="Cancel ${escapeHTML(subscription.name)}"
+                    aria-label="Cancel ${escapeHTML(serviceName)}"
                     title="Cancel"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"
@@ -131,7 +127,7 @@ export function createUpcomingRenewals() {
 
                   <button
                     type="button"
-                    aria-label="Change plan for ${escapeHTML(subscription.name)}"
+                    aria-label="Change plan for ${escapeHTML(serviceName)}"
                     title="Change plan"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"
@@ -141,7 +137,7 @@ export function createUpcomingRenewals() {
 
                   <button
                     type="button"
-                    aria-label="Pay now for ${escapeHTML(subscription.name)}"
+                    aria-label="Pay now for ${escapeHTML(serviceName)}"
                     title="Pay now"
                     disabled
                     class="p-2 rounded-lg text-[var(--color-text-muted)] opacity-60 cursor-not-allowed"

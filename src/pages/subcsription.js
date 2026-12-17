@@ -11,17 +11,17 @@ import {
     calculateActiveSubscriptions,
     calculateTotalMonthlyCost
 } from '../utils/subscriptionCalculations.js';
-import { mockSubscriptions } from '../mocks/subscriptions.js';
+import { subscriptions } from '../store/subscriptionsStore.js';
 import { categories } from '../store/categoriesStore.js';
 import { escapeHTML } from '../utils/escapeHTML.js';
 
 
 export function createSubscriptionPage() {
-    const activeCount = calculateActiveSubscriptions(mockSubscriptions);
-    const monthlyCost = calculateTotalMonthlyCost(mockSubscriptions);
+    const activeCount = calculateActiveSubscriptions(subscriptions);
+    const monthlyCost = calculateTotalMonthlyCost(subscriptions);
     const filterCategories = [
-        'all',
-        ...categories.map(category => category.name.toLowerCase())
+        { id: 'all', name: 'All' },
+        ...categories
     ];
 
     return `
@@ -39,17 +39,16 @@ export function createSubscriptionPage() {
 
         <div class="flex flex-wrap items-center justify-between gap-4 mt-6 mb-4">
             <div class="flex flex-wrap gap-2">
-                ${filterCategories
-                    .map(category => `
-                        <button
-                            type="button"
-                            data-category="${escapeHTML(category)}"
-                            class="category-filter rounded-full px-4 py-2 ${category === 'all' ? 'category-active' : ''}"
-                        >
-                            ${escapeHTML(category.charAt(0).toUpperCase() + category.slice(1))}
-                        </button>
-                    `)
-                    .join('')}
+            ${filterCategories.map(category => `
+                <button
+                    type="button"
+                    data-category="${escapeHTML(category.id)}"
+                    class="category-filter rounded-full px-4 py-2
+                        ${category.id === 'all' ? 'category-active' : ''}"
+                >
+                    ${escapeHTML(category.name)}
+                </button>
+            `).join('')}
             </div>
 
             <div class="relative self-center">
@@ -74,7 +73,7 @@ export function createSubscriptionPage() {
             id="subscriptions-list"
             class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 divide-y divide-[var(--color-border)]"
         >
-            ${sortSubscriptions(mockSubscriptions, 'name')
+            ${sortSubscriptions(subscriptions, 'name')
                 .map(subscription => createSubscriptionRow(subscription))
                 .join('')}
         </div>
@@ -86,8 +85,8 @@ function updateSubscriptionSummary() {
 
     if (!subscriptionDesc) return;
 
-    const activeCount = calculateActiveSubscriptions(mockSubscriptions);
-    const monthlyCost = calculateTotalMonthlyCost(mockSubscriptions);
+    const activeCount = calculateActiveSubscriptions(subscriptions);
+    const monthlyCost = calculateTotalMonthlyCost(subscriptions);
 
     subscriptionDesc.textContent =
         `${activeCount} active subscriptions · $${monthlyCost.toFixed(2)} per month`;
@@ -109,7 +108,7 @@ export function initializeSubscriptionFilters() {
         const searchValue = searchInput.value.trim();
 
         const filteredSubscriptions = filterSubscriptions(
-            mockSubscriptions,
+            subscriptions,
             selectedCategory
         );
 
